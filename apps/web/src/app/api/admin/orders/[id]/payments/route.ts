@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { db } from '@/lib/db';\nimport {writeAudit} from '@/lib/audit';
+import { db } from '@/lib/db';
+import { writeAudit } from '@/lib/audit';
 
 const schema = z.object({
   amountPaise: z.number().int().positive(),
@@ -30,8 +31,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         await tx.order.update({ where: { id }, data: { paidPaise: { increment: created.amountPaise } } });
       }
       return created;
-    });
-    await writeAudit({shopId,action:'PAYMENT_RECORDED',entityType:'Payment',entityId:payment.id,details:{orderId:id,amountPaise:payment.amountPaise,method:payment.method,status:payment.status}});\n    return NextResponse.json({ paymentId: payment.id, status: payment.status }, { status: 201 });
+    }, { isolationLevel: 'Serializable' });
+    await writeAudit({ shopId, action: 'PAYMENT_RECORDED', entityType: 'Payment', entityId: payment.id, details: { orderId: id, amountPaise: payment.amountPaise, method: payment.method, status: payment.status } });
+    return NextResponse.json({ paymentId: payment.id, status: payment.status }, { status: 201 });
   } catch (error) {
     if (error instanceof Error && error.message === 'ORDER_NOT_FOUND')
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
