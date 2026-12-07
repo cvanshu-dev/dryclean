@@ -8,17 +8,17 @@ Laundry and dry-cleaning booking and shop operations monorepo.
 - `packages/database`: Prisma schema, migrations and seed
 
 ## Local setup
-1. Install Node.js 20+ and pnpm 9.
-2. Copy `apps/web/.env.example` to `apps/web/.env` and configure:
+1. Install Node.js 20+ and npm (included with Node.js).
+2. Copy `apps/web/.env.example` to `packages/database/.env` (Prisma reads it there) and configure:
    - `DATABASE_URL`: PostgreSQL connection string
    - `SHOP_ID`: stable ID for the shop (for example `lucknow-shop`)
    - `SHOP_NAME`: display name used by seed
    - `ADMIN_API_SECRET`: long random secret; temporary bearer-token protection for admin endpoints
-3. Install dependencies: `pnpm install`.
-4. Generate Prisma client: `pnpm --filter database db:generate`.
-5. Create/apply a migration in development: `pnpm --filter database db:dev --name init`. For deployed environments, commit migrations and run `pnpm --filter database db:migrate`.
-6. Seed the configured shop and starter services: `pnpm --filter database db:seed`.
-7. Start the web app: `pnpm dev`.
+3. Install dependencies: `npm install`.
+4. Generate Prisma client: `npm run db:generate --workspace=database`.
+5. Create/apply a migration in development: `npm run db:dev --workspace=database -- --name init`. For deployed environments, commit migrations and run `npm run db:migrate --workspace=database`.
+6. Seed the configured shop and starter services: `npm run db:seed --workspace=database`.
+7. Start the web app: `npm run dev`.
 
 ## Implemented API routes
 - Public guest booking: `POST /api/bookings`
