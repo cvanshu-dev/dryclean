@@ -4,7 +4,7 @@ Laundry and dry-cleaning booking and shop operations monorepo.
 
 ## Apps
 - `apps/web`: Next.js customer booking/tracking and admin API
-- `apps/staff`: Expo staff app scaffold (not yet connected for production use)
+- `apps/staff`: Expo staff operations app (walk-ins, payments, schedules, customer lookup, status updates, WhatsApp click-to-chat; still uses temporary bearer auth)
 - `packages/database`: Prisma schema, migrations and seed
 
 ## Local setup
@@ -28,9 +28,9 @@ Laundry and dry-cleaning booking and shop operations monorepo.
 - Admin payment record: `POST /api/admin/orders/:id/payments`
 - Admin service list/upsert: `GET|POST /api/admin/services`
 - Admin walk-in order: `POST /api/admin/orders/walk-in`
-- Admin summary report: `GET /api/admin/reports?from=<ISO>&to=<ISO>`
+- Admin summary report: `GET /api/admin/reports?from=<ISO>&to=<ISO>`\n- Admin customer search: `GET /api/admin/customers?q=<name-or-phone>`\n- Customer order history: `GET /api/admin/customers/:phone/orders`\n- Admin audit log: `GET /api/admin/audit?limit=100`\n- WhatsApp click-to-chat payload: `GET /api/admin/orders/:id/whatsapp`\n- Pickup/delivery schedule: `PATCH /api/admin/orders/:id/schedule`
 
-Admin routes currently use a shared bearer secret. This is a bootstrap control, **not production-grade staff authentication**. Do not expose the secret in a public client or APK. Proper staff identity, sessions/roles, audit trail, rate limiting, transactional payment reconciliation, pickup/delivery assignment, WhatsApp integration and operational UI remain to be completed.
+Admin routes currently use a shared bearer secret. This is a bootstrap control, **not production-grade staff authentication**. Do not expose the secret in a public client or APK. Proper staff identity and roles, rate limiting, idempotency, full audit coverage, official WhatsApp API, backup/retention setup, and production hardening remain. Audit logging currently covers status changes, schedules, walk-in creation and payment recording.
 
 ## Important
 The repository has not been run through a complete install, migration, build, or end-to-end test in this environment. Do not deploy for live customer use until those checks and security work are completed.
