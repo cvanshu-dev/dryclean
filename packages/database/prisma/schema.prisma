@@ -98,4 +98,18 @@ enum OrderStatus {
 }
 
 enum PaymentMethod { CASH UPI }
-enum PaymentStatus { PENDING VERIFIED REJECTED }\n\nmodel AuditLog {\n  id        String   @id @default(cuid())\n  shopId    String\n  actor     String?\n  action    String\n  entityType String\n  entityId  String?\n  details   Json?\n  createdAt DateTime @default(now())\n  shop      Shop     @relation(fields: [shopId], references: [id])\n  @@index([shopId, createdAt])\n  @@index([entityType, entityId])\n}
+enum PaymentStatus { PENDING VERIFIED REJECTED }
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  shopId     String
+  actor      String?
+  action     String
+  entityType String
+  entityId   String?
+  details    Json?
+  createdAt  DateTime @default(now())
+  shop       Shop     @relation(fields: [shopId], references: [id])
+  @@index([shopId, createdAt])
+  @@index([entityType, entityId])
+}
