@@ -9,7 +9,7 @@ Laundry and dry-cleaning booking and shop operations monorepo.
 
 ## Local setup
 1. Install Node.js 20+ and npm (included with Node.js).
-2. Copy `apps/web/.env.example` to `packages/database/.env` (Prisma reads it there) and configure:
+2. Copy `apps/web/.env.example` to both `apps/web/.env` and `packages/database/.env`, then configure the required values in each. Prisma loads the database package’s `.env`; the web app needs its own environment file.
    - `DATABASE_URL`: PostgreSQL connection string
    - `SHOP_ID`: stable ID for the shop (for example `lucknow-shop`)
    - `SHOP_NAME`: display name used by seed
