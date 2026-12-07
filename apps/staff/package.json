@@ -1,15 +1,15 @@
 {
   "name": "staff",
   "private": true,
-  "main": "expo-router/entry",
+  "main": "index.js",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
-    "ios": "expo start --ios"
+    "ios": "expo start --ios",
+    "build:android": "eas build --platform android"
   },
   "dependencies": {
     "expo": "~52.0.0",
-    "expo-router": "~4.0.0",
     "react": "18.3.1",
     "react-native": "0.76.5"
   },
