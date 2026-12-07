@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { db } from '@/lib/db';
+import { rateLimit } from '@/lib/rate-limit';
 const schema=z.object({name:z.string().trim().min(2).max(100),phone:z.string().trim().min(8).max(20).regex(/^[0-9+() -]+$/),address:z.string().trim().min(8).max(500),pickupDate:z.string().optional(),notes:z.string().max(500).optional()});
 function normalizePhone(phone:string){return phone.replace(/\D/g,'').replace(/^0+/,'');}
 export async function POST(req:NextRequest){
+ const limited=rateLimit(req,'guest-booking',5);if(limited)return limited;
  let raw:unknown;try{raw=await req.json()}catch{return NextResponse.json({error:'Invalid JSON body'},{status:400});}
  const parsed=schema.safeParse(raw);if(!parsed.success)return NextResponse.json({error:'Please check the name, phone and address fields.'},{status:400});
  const shopId=process.env.SHOP_ID;if(!process.env.DATABASE_URL||!shopId)return NextResponse.json({error:'Booking service is not configured. Please contact the shop directly.'},{status:503});
