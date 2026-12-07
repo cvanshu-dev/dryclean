@@ -1,0 +1,3 @@
+import {NextRequest,NextResponse} from 'next/server';import {db} from '@/lib/db';
+function authorized(req:NextRequest){const secret=process.env.ADMIN_API_SECRET;return !!secret&&req.headers.get('authorization')===`Bearer ${secret}`;}
+export async function GET(req:NextRequest){if(!authorized(req))return NextResponse.json({error:'Unauthorized'},{status:401});const shopId=process.env.SHOP_ID;if(!shopId)return NextResponse.json({error:'SHOP_ID is not configured'},{status:503});const orders=await db.order.findMany({where:{shopId},orderBy:{createdAt:'desc'},take:100,include:{customer:true,items:{include:{service:true}},payments:true}});return NextResponse.json(orders);}
