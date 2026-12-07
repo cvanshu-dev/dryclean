@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  web-and-database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install
+      - name: Validate Prisma schema
+        run: pnpm --filter database exec prisma validate --schema prisma/schema.prisma
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      - name: Generate Prisma client
+        run: pnpm --filter database db:generate
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      - name: Build web
+        run: pnpm --filter web build
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          SHOP_ID: ci-shop
+          ADMIN_API_SECRET: ci-only-secret-not-for-production
