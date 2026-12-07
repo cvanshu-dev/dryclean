@@ -20,7 +20,7 @@ function authorized(req: NextRequest) {
   return !!secret && req.headers.get('authorization') === `Bearer ${secret}`;
 }
 function normalizePhone(value: string) {
-  return value.replace(/\\D/g, '').replace(/^0+/, '');
+  return value.replace(/\D/g, '').replace(/^0+/, '');
 }
 
 export async function POST(req: NextRequest) {
