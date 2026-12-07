@@ -15,6 +15,7 @@ model Shop {
   services  Service[]
   orders    Order[]
   customers Customer[]
+  auditLogs AuditLog[]
 }
 
 model Customer {
