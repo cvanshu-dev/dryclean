@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Shop {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  createdAt DateTime @default(now())
+  services  Service[]
+  orders    Order[]
+  customers Customer[]
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  shopId    String
+  name      String
+  phone     String
+  createdAt DateTime @default(now())
+  shop      Shop     @relation(fields: [shopId], references: [id])
+  orders    Order[]
+  @@unique([shopId, phone])
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  shopId      String
+  name        String
+  description String?
+  unit        String   @default("item")
+  pricePaise  Int
+  active      Boolean  @default(true)
+  shop        Shop     @relation(fields: [shopId], references: [id])
+  orderItems  OrderItem[]
+  @@unique([shopId, name])
+}
+
+model Order {
+  id             String   @id @default(cuid())
+  shopId         String
+  customerId     String
+  trackingToken  String   @unique @default(cuid())
+  status          OrderStatus @default(BOOKING_RECEIVED)
+  pickupAddress  String
+  pickupAt       DateTime?
+  deliveryAt     DateTime?
+  customerNotes  String?
+  subtotalPaise  Int      @default(0)
+  paidPaise      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  shop            Shop     @relation(fields: [shopId], references: [id])
+  customer        Customer @relation(fields: [customerId], references: [id])
+  items           OrderItem[]
+  payments        Payment[]
+  @@index([shopId, createdAt])
+  @@index([customerId, createdAt])
+}
+
+model OrderItem {
+  id             String @id @default(cuid())
+  orderId        String
+  serviceId      String
+  quantity       Int
+  unitPricePaise Int
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  service        Service @relation(fields: [serviceId], references: [id])
+}
+
+model Payment {
+  id          String @id @default(cuid())
+  orderId     String
+  amountPaise Int
+  method      PaymentMethod
+  status      PaymentStatus @default(PENDING)
+  reference   String?
+  recordedBy  String?
+  createdAt   DateTime @default(now())
+  order       Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+enum OrderStatus {
+  BOOKING_RECEIVED
+  CONFIRMED
+  PICKUP_SCHEDULED
+  RECEIVED_AT_SHOP
+  PROCESSING
+  READY
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod { CASH UPI }
+enum PaymentStatus { PENDING VERIFIED REJECTED }
