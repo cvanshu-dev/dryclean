@@ -18,7 +18,7 @@ const schema = z.object({
 });
 
 function normalizePhone(phone: string) {
-  return phone.replace(/\\D/g, '').replace(/^0+/, '');
+  return phone.replace(/\D/g, '').replace(/^0+/, '');
 }
 
 export async function POST(req: NextRequest) {
