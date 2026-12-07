@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Dryclean Staff",
+    "slug": "dryclean-staff",
+    "scheme": "drycleanstaff",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.dryclean.staff"
+    },
+    "ios": {
+      "bundleIdentifier": "com.dryclean.staff"
+    }
+  }
+}
