@@ -4,7 +4,7 @@ import { db } from '@/lib/db';
 import { writeAudit } from '@/lib/audit';
 
 const schema = z.object({
-  amountPaise: z.number().int().positive(),
+  amountPaise: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
   method: z.enum(['CASH', 'UPI']),
   reference: z.string().trim().max(120).optional(),
   status: z.enum(['PENDING', 'VERIFIED', 'REJECTED']).default('PENDING'),
@@ -39,6 +39,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     if (error instanceof Error && error.message === 'PAYMENT_EXCEEDS_BALANCE')
       return NextResponse.json({ error: 'Verified payment exceeds outstanding balance' }, { status: 409 });
-    throw error;
+    console.error('Payment recording failed', error);
+    return NextResponse.json({ error: 'Could not record payment' }, { status: 500 });
   }
 }
