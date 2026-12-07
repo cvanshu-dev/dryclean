@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
-import { db } from '@/lib/db';
+import { db } from '@/lib/db';\nimport {writeAudit} from '@/lib/audit';
 
 const schema = z.object({
   customerName: z.string().trim().min(1).max(100),
@@ -52,5 +52,5 @@ export async function POST(req: NextRequest) {
     },
     select: { id: true, trackingToken: true, status: true, subtotalPaise: true },
   });
-  return NextResponse.json(order, { status: 201 });
+  await writeAudit({shopId,action:'WALK_IN_ORDER_CREATED',entityType:'Order',entityId:order.id,details:{subtotalPaise}});\n  return NextResponse.json(order, { status: 201 });
 }
