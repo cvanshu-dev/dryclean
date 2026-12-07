@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
-const schema = z.object({ kind: z.enum(['pickup','delivery']), scheduledAt: z.string().datetime() });
+const schema = z.object({ kind: z.enum(['pickup','delivery']), scheduledAt: z.string().datetime({ offset: true }) });
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const secret = process.env.ADMIN_API_SECRET;
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) return NextResponse.json({error:'Unauthorized'},{status:401});
